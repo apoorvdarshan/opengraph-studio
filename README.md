@@ -103,7 +103,7 @@ No server, no API, no env vars required.
 
 ## Privacy
 
-The hosted site at [opengraph.apoorvdarshan.com](https://opengraph.apoorvdarshan.com/) runs on Cloudflare Workers. All image processing happens locally in your browser; uploaded images and pasted URLs never leave your device.
+The hosted site at [opengraph.apoorvdarshan.com](https://opengraph.apoorvdarshan.com/) runs on Cloudflare Workers. All image processing happens locally in your browser; uploaded images and pasted URLs never leave your device. The visit counter counts visits anonymously: the IP address and browser type are used only as a salted hash, kept for six hours, to avoid counting the same visit twice; it sets no cookies, and the browser stores just the date it was last counted.
 
 ## Roadmap
 
