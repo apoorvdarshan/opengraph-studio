@@ -1817,7 +1817,7 @@ button.download:disabled { opacity: 0.5; cursor: not-allowed; }
         <li>Quality slider for JPEG, PNG &amp; WEBP export</li>
         <li>One-click auto-compress to under 200 KB</li>
         <li>Drag-and-drop, click, or paste image upload</li>
-        <li>Fetch existing og:image from any URL via serverless edge proxy</li>
+        <li>Fetch existing og:image from any URL via edge and public CORS proxies</li>
         <li>Per-platform character truncation in live previews</li>
         <li>Generates 17+ <code>og:</code> and <code>twitter:</code> meta tags</li>
         <li>Source-dimension warning if image is below recommended size</li>
@@ -1871,7 +1871,7 @@ button.download:disabled { opacity: 0.5; cursor: not-allowed; }
         <span class="sep">·</span>
         <span>Vanilla HTML / CSS / JS</span>
         <span class="sep">·</span>
-        <span>No account · Privacy-friendly analytics · Runs in your browser<span class="sep visit" id="visitSep" hidden>·</span></span>
+        <span>No account · Privacy-friendly analytics · Image editing runs in your browser<span class="sep visit" id="visitSep" hidden>·</span></span>
         <span class="visit" id="visitCount" hidden></span>
       </div>
     </footer>
@@ -1898,9 +1898,9 @@ button.download:disabled { opacity: 0.5; cursor: not-allowed; }
   'use strict';
 
   const ASPECT = 1200 / 630;
-  // Primary: our own Cloudflare Worker at /api/fetch — no rate limits, no
-  // origin restrictions. Falls back to third-party CORS proxies for local dev
-  // (where /api/fetch doesn't exist) or if our function is ever down.
+  // Our own Cloudflare Worker at /api/fetch, plus third-party CORS proxies for
+  // local dev (where /api/fetch doesn't exist) or if the Worker is ever down.
+  // proxyFetch races all four, so the third parties see every fetched URL too.
   const PROXIES = [
     (u) => '/api/fetch?url=' + encodeURIComponent(u),
     (u) => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),

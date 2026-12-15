@@ -17,14 +17,14 @@
 </p>
 
 
-A single-page workshop for designing, previewing, and exporting Open Graph share cards. Vanilla HTML/CSS/JS — no build step, no framework, no account. Runs entirely in your browser.
+A single-page workshop for designing, previewing, and exporting Open Graph share cards. Vanilla HTML/CSS/JS — no build step, no framework, no account. Images are edited entirely in your browser; fetching a URL goes through proxies (see [Privacy](#privacy)).
 
 > Crop · Compress · Preview · Export — pixel-perfect 1200×630.
 
 ## Features
 
 - **Two input methods**
-  - Paste any URL → fetches the live page (via [corsproxy.io](https://corsproxy.io)), parses `og:*` / `twitter:*` / `<title>` / `<meta description>`, and auto-loads the `og:image` into the editor.
+  - Paste any URL → fetches the live page through the site's Cloudflare Worker and public CORS proxies (see [Privacy](#privacy)), parses `og:*` / `twitter:*` / `<title>` / `<meta description>`, and auto-loads the `og:image` into the editor.
   - Drag, click, or paste (`⌘V` / `Ctrl+V`) any JPG, PNG, or WEBP from your clipboard or desktop.
 
 - **Editor**
@@ -80,7 +80,7 @@ The whole app is in `index.html` — no frontend build step or framework. The si
 - **Vanilla HTML, CSS, and JavaScript** — no framework, no bundler, no CDN libraries (except Google Fonts for typography).
 - **Manrope** for UI, **Instrument Serif** for display moments, **JetBrains Mono** for code/dimensions — all from Google Fonts.
 - Image processing via the **Canvas API** (`drawImage` + `toBlob`).
-- **URL-fetch backend**: Cloudflare Worker at `/api/fetch?url=...`. Validates the URL, blocks SSRF-prone hosts (localhost, link-local, internal metadata endpoints), 10s timeout, browser-like User-Agent, edge-cached for 5 minutes. Client falls back to public CORS proxies (allorigins, corsproxy.io, codetabs) if the Worker isn't reachable — useful for local development.
+- **URL-fetch backend**: Cloudflare Worker at `/api/fetch?url=...`. Validates the URL, blocks SSRF-prone hosts (localhost, link-local, internal metadata endpoints), 10s timeout, browser-like User-Agent, responses cacheable by the browser for 5 minutes. The client sends each fetch to the Worker and to three public CORS proxies (allorigins, corsproxy.io, codetabs) at the same time and uses the first good response, which also keeps URL fetching working when the app is served locally without the Worker.
 
 ## Recommended values (encoded in the tool)
 
@@ -103,7 +103,13 @@ No server, no API, no env vars required.
 
 ## Privacy
 
-The hosted site at [opengraph.apoorvdarshan.com](https://opengraph.apoorvdarshan.com/) runs on Cloudflare Workers. All image processing happens locally in your browser; uploaded images and pasted URLs never leave your device. The visit counter counts visits anonymously: the IP address and browser type are used only as a salted hash, kept for six hours, to avoid counting the same visit twice; it sets no cookies, and the browser stores just the date it was last counted.
+The hosted site at [opengraph.apoorvdarshan.com](https://opengraph.apoorvdarshan.com/) runs on Cloudflare Workers. All image processing happens locally in your browser, and images you upload never leave your device.
+
+URLs you fetch do leave your device. When you press **Fetch**, your browser sends the address to the site's Cloudflare Worker (`/api/fetch`), which downloads the page from Cloudflare's servers and passes it back, then does the same for the page's `og:image`. The site you fetch sees a request from Cloudflare, not from your browser, and gets none of your cookies. At the same time, your browser sends the same addresses to three public CORS proxies (`api.allorigins.win`, `corsproxy.io` and `api.codetabs.com`) and uses the first good answer; those services see the addresses and your IP address and handle them under their own privacy policies. If neither the Worker nor the proxies can fetch the image, the previews load it directly from the site that hosts it, which then sees your IP address.
+
+The Worker stores nothing itself, but Cloudflare's Workers Logs record every request to the site, page loads and URL fetches alike, including the address fetched, your IP address, browser details and approximate location, and keep them for seven days. The Worker's responses let your browser reuse a fetched page or image for five minutes, and Cloudflare's cache may keep copies of fetched files such as images under its standard caching rules.
+
+The visit counter counts visits anonymously: the IP address and browser type are used only as a salted hash, kept for six hours, to avoid counting the same visit twice; it sets no cookies, and the browser stores just the date it was last counted.
 
 ## Roadmap
 
