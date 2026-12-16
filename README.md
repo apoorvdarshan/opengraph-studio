@@ -16,38 +16,54 @@
   <a href="https://x.com/apoorvdarshan"><img alt="Follow on X" src="https://img.shields.io/badge/X-%40apoorvdarshan-a78bfa?style=flat&logo=x&logoColor=white"></a>
 </p>
 
-
-A single-page workshop for designing, previewing, and exporting Open Graph share cards. Vanilla HTML/CSS/JS — no build step, no framework, no account. Images are edited entirely in your browser; fetching a URL goes through proxies (see [Privacy](#privacy)).
-
-> Crop · Compress · Preview · Export — pixel-perfect 1200×630.
-
-## Features
-
-- **Two input methods**
-  - Paste any URL → fetches the live page through the site's Cloudflare Worker and public CORS proxies (see [Privacy](#privacy)), parses `og:*` / `twitter:*` / `<title>` / `<meta description>`, and auto-loads the `og:image` into the editor.
-  - Drag, click, or paste (`⌘V` / `Ctrl+V`) any JPG, PNG, or WEBP from your clipboard or desktop.
-
-- **Editor**
-  - Interactive crop overlay locked to the 1200 × 630 OG aspect ratio (1.91:1).
-  - Live quality slider (10–100%) with live output-size readout.
-  - Format toggle: JPEG, PNG, WEBP (with auto-derived `og:image:type` in the embed output).
-  - Source-dimension warning when the input is below 1200 × 630.
-  - One-click **auto-compress** — binary-searches the highest quality that fits under 200 KB.
-  - **Download HD** at exactly 1200 × 630.
-
-- **Live previews for 6 platforms** — Twitter / X, Facebook, LinkedIn, WhatsApp, Slack, Discord. Each card renders its actual platform-truncated text so you see exactly how it'll appear when shared.
-
-- **Character-limit awareness** — per-platform truncation hints under each metadata field. Title and description counters color-code as you approach each platform's hard cap (WhatsApp 65, Twitter/LinkedIn 70, Slack 75, Facebook 100; descriptions WhatsApp 175, Twitter 200).
-
-- **Embed block** — generates up to 18 OG + Twitter Card meta tags, including `og:image:type/width/height/alt`, `og:locale`, `twitter:site/creator/image:alt`. One-click copy.
-
-- **Status bar** — live source dimensions, character counts, tag count, and output file size with traffic-light status indicator.
+Crop a **1200 × 630** share image, see where six social apps cut off your headline, and copy Open Graph and Twitter Card tags for your page. The editor runs in your browser without an account.
 
 ## Live demo
 
-**[opengraph.apoorvdarshan.com](https://opengraph.apoorvdarshan.com/)** — hosted on Cloudflare Workers.
+[Open the editor](https://opengraph.apoorvdarshan.com/) and try either starting point:
 
-Or run it locally — no install required:
+| Start with | What to do |
+| --- | --- |
+| An existing page | Paste a public URL and click **Fetch**. Try https://opengraph.apoorvdarshan.com/ to load the studio’s own title, description and share image. |
+| An image | Drop a JPG, PNG or WebP into the editor, choose a file, or paste with `⌘V` / `Ctrl+V`. Enter the title, description and page URL. |
+
+**Use only public URLs.** Fetch sends page and image addresses to several [proxy services](#privacy), even when running locally. Images you select from your device stay in your browser.
+
+## From preview to published card
+
+1. **Frame the image.** Adjust the crop at a fixed 1.91:1 ratio. Check the source dimensions in the status bar: an image smaller than 1200 × 630 may look soft when enlarged.
+2. **Check the copy.** Compare X (Twitter), Facebook, LinkedIn, WhatsApp, Slack and Discord. Watch the character counters and truncation hints as you edit. Add image alt text, a locale and a Twitter handle where relevant.
+3. **Export.** Choose JPEG, WebP or PNG and check the file size. For JPEG and WebP, adjust quality from 10–100% or use **Auto-compress** when the file reaches 200 KB. It searches for the highest quality that fits the target; detailed images can still exceed it. PNG disables the quality slider. Click **Download HD**.
+4. **Publish.** Upload the exported file to your site. Copy the generated tags into the page’s `<head>` and check the image URLs before deploying.
+
+**The editor doesn’t host your export.** When you fetch a page, `og:image` and `twitter:image` can still point at the original file. A local image may have no URL in the generated tags. Add or replace both tags with the public URL of your export, and check the format, dimensions and alt text.
+
+Here’s how [OpenGraph Studio’s own page](./index.html) references its [share card](./og-image.jpg):
+
+```html
+<meta property="og:image" content="https://opengraph.apoorvdarshan.com/og-image.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="OpenGraph Studio — crop, preview, and export share cards in your browser." />
+<meta name="twitter:image" content="https://opengraph.apoorvdarshan.com/og-image.jpg" />
+<meta name="twitter:image:alt" content="OpenGraph Studio — crop, preview, and export share cards in your browser." />
+```
+
+## Preview guide
+
+The previews use these rules of thumb. Actual layouts vary by platform, device and client version.
+
+| Field | Aim for | Preview limits and guidance |
+| --- | --- | --- |
+| Title | Up to 60 characters | WhatsApp 65, X and LinkedIn 70, Slack 75, Facebook 100, Discord 256 |
+| Description | 130–160 characters | WhatsApp 175, X and Facebook 200, Discord 2,048 |
+| Image | 1200 × 630 pixels | Suggested minimum: 600 × 315 |
+| File size | Up to 200 KB | Up to about 500 KB can work, but larger images take longer to load. |
+
+## Run locally
+
+With Git and Python 3, serve the editor without a build step:
 
 ```bash
 git clone https://github.com/apoorvdarshan/opengraph-studio
@@ -56,50 +72,27 @@ python3 -m http.server 3000
 # then open http://localhost:3000
 ```
 
-You can also just open `index.html` directly in any modern browser.
+You can also open `index.html` directly for local image editing. To run the Cloudflare Worker too, use Node.js and npm from the cloned directory:
 
-## Project structure
-
-```
-opengraph-studio/
-├── index.html        # the entire app (HTML + CSS + JS)
-├── api/
-│   └── index.js      # Cloudflare Worker: server-side CORS proxy + asset routing
-├── wrangler.jsonc    # Cloudflare Workers deployment and domain configuration
-├── LICENSE           # MIT
-├── README.md
-├── CONTRIBUTING.md
-└── .github/
-    └── FUNDING.yml
+```bash
+npm install
+npm run dev
 ```
 
-The whole app is in `index.html` — no frontend build step or framework. The single `worker/index.js` Cloudflare Worker handles the URL-fetch feature, canonical host redirect, and static asset responses.
+Open the local URL printed by Wrangler.
 
-## Tech
+## How it works
 
-- **Vanilla HTML, CSS, and JavaScript** — no framework, no bundler, no CDN libraries (except Google Fonts for typography).
-- **Manrope** for UI, **Instrument Serif** for display moments, **JetBrains Mono** for code/dimensions — all from Google Fonts.
-- Image processing via the **Canvas API** (`drawImage` + `toBlob`).
-- **URL-fetch backend**: Cloudflare Worker at `/api/fetch?url=...`. Validates the URL, blocks SSRF-prone hosts (localhost, link-local, internal metadata endpoints), 10s timeout, browser-like User-Agent, responses cacheable by the browser for 5 minutes. The client sends each fetch to the Worker and to three public CORS proxies (allorigins, corsproxy.io, codetabs) at the same time and uses the first good response, which also keeps URL fetching working when the app is served locally without the Worker.
-
-## Recommended values (encoded in the tool)
-
-| Tag | Recommended | Hard caps |
-|---|---|---|
-| `og:title` | ≤ 60 chars | WA 65, TW/LI 70, Slack 75, FB 100 |
-| `og:description` | 130–160 chars | WA 175, TW/FB 200 |
-| `og:image` | 1200 × 630 (1.91:1) | min 600 × 315 |
-| File size | ≤ 200 KB | acceptable to ~500 KB |
+- [index.html](./index.html) contains the entire frontend: vanilla HTML, CSS and JavaScript. The Canvas API handles cropping and encoding with `drawImage` and `toBlob`. Google Fonts supplies Manrope, Instrument Serif and JetBrains Mono.
+- **Fetch** requests the page through the Worker and three public proxies in parallel, using the first successful response. The parser looks for Open Graph and Twitter metadata, falling back to the HTML title and description. It then tries to load the share image into the editor. If the image appears only in the preview, use a local copy to crop it.
+- [worker/index.js](./worker/index.js) serves static assets and handles `/api/fetch?url=...`. The proxy accepts HTTP(S), rejects selected local and metadata hosts, sends a custom User-Agent and sets a 10-second upstream timeout.
+- [wrangler.jsonc](./wrangler.jsonc) configures the Worker, asset binding, custom domain and observability.
 
 ## Deploying
 
-Drop `index.html` on any static host:
+**Cloudflare Workers:** Set your own Worker name and custom domain in the Wrangler configuration. The checked-in route belongs to the live demo. With dependencies installed and Wrangler authenticated, run `npm run deploy`.
 
-- **Cloudflare Workers** — run `npm install`, then `npm run deploy`.
-- **GitHub Pages** — Settings → Pages → deploy from `main` (the `/api/fetch` backend will not be available).
-- **Netlify / Cloudflare Pages** — drag-and-drop the file, or connect the repo.
-
-No server, no API, no env vars required.
+**Static hosting:** Serve the frontend through GitHub Pages (from `main`), Netlify or Cloudflare Pages. Local editing and export need no server-side code or environment variables. Without the Worker, URL imports depend on the public proxies.
 
 ## Privacy
 
